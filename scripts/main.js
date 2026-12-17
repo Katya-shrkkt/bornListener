@@ -29,9 +29,8 @@ import {
 } from './statistics.js';
 
 
-// --------------------------------------------------
+
 // ЭЛЕМЕНТЫ HTML
-// --------------------------------------------------
 
 const navigationItems = document.querySelectorAll(
   '.navigation__item[data-page]'
@@ -70,18 +69,18 @@ const musicSearchStatus = document.querySelector('#music-search-status');
 const musicSearchButton = document.querySelector('#music-search-button');
 
 
-// --------------------------------------------------
+
 // ДАННЫЕ
-// --------------------------------------------------
+
 
 let tracks = [];
 let catalog = [];
 let searchResults = [];
 
 
-// --------------------------------------------------
+
 // ЗАЩИТА ТЕКСТА
-// --------------------------------------------------
+
 
 function escapeHTML(value) {
   return String(value ?? '').replace(/[&<>"']/g, character => {
@@ -98,9 +97,9 @@ function escapeHTML(value) {
 }
 
 
-// --------------------------------------------------
+
 // ОБНОВЛЕНИЕ ГЛАВНОЙ СТРАНИЦЫ
-// --------------------------------------------------
+
 
 function updateDashboard() {
   totalListensElement.textContent = getTotalListens(tracks);
@@ -130,9 +129,9 @@ function updateDashboard() {
 }
 
 
-// --------------------------------------------------
+
 // ФИЛЬТР ЖАНРОВ
-// --------------------------------------------------
+
 
 function updateGenreFilter() {
   const selectedGenre = genreFilter.value;
@@ -158,9 +157,9 @@ function updateGenreFilter() {
 }
 
 
-// --------------------------------------------------
+
 // МОЯ МУЗЫКА
-// --------------------------------------------------
+
 
 function updateMusicList() {
   const searchValue = searchInput.value.toLowerCase().trim();
@@ -207,9 +206,9 @@ function updateMusicList() {
 }
 
 
-// --------------------------------------------------
+
 // ИСТОРИЯ ПРОСЛУШИВАНИЙ
-// --------------------------------------------------
+
 
 function updateHistory() {
   const sortedTracks = [...tracks].sort((a, b) => {
@@ -221,9 +220,9 @@ function updateHistory() {
 }
 
 
-// --------------------------------------------------
+
 // ГРАФИКИ
-// --------------------------------------------------
+
 
 function createChartRows(items, nameKey, container) {
   if (items.length === 0) {
@@ -258,9 +257,9 @@ function createChartRows(items, nameKey, container) {
 }
 
 
-// --------------------------------------------------
+
 // АНАЛИТИКА
-// --------------------------------------------------
+
 
 function updateAnalytics() {
   const genreStats = getGenreStats(tracks);
@@ -289,9 +288,9 @@ function updateAnalytics() {
 }
 
 
-// --------------------------------------------------
+
 // ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ
-// --------------------------------------------------
+
 
 function refreshData() {
   catalog = getCatalog();
@@ -309,9 +308,9 @@ function renderApp() {
 }
 
 
-// --------------------------------------------------
+
 // ПЕРЕКЛЮЧЕНИЕ СТРАНИЦ
-// --------------------------------------------------
+
 
 function showPage(pageId) {
   pages.forEach(page => {
@@ -339,9 +338,9 @@ document.querySelectorAll('[data-go]').forEach(button => {
 });
 
 
-// --------------------------------------------------
+
 // РУЧНОЕ ДОБАВЛЕНИЕ ПЕСНИ
-// --------------------------------------------------
+
 
 addTrackButton.addEventListener('click', () => {
   dialog.showModal();
@@ -387,17 +386,16 @@ trackForm.addEventListener('submit', event => {
 });
 
 
-// --------------------------------------------------
+
 // ПОИСК И ФИЛЬТРАЦИЯ СВОЕЙ КОЛЛЕКЦИИ
-// --------------------------------------------------
+
 
 searchInput.addEventListener('input', updateMusicList);
 genreFilter.addEventListener('change', updateMusicList);
 
 
-// --------------------------------------------------
 // ПОИСК МУЗЫКИ ЧЕРЕЗ APPLE
-// --------------------------------------------------
+
 
 function renderSearchResults(results) {
   if (results.length === 0) {
@@ -525,9 +523,9 @@ musicSearchResults.addEventListener('click', event => {
 });
 
 
-// --------------------------------------------------
+
 // УДАЛЕНИЕ ПРОСЛУШИВАНИЙ
-// --------------------------------------------------
+
 
 document.addEventListener('click', event => {
   const deleteButton = event.target.closest('[data-delete-id]');
@@ -542,9 +540,9 @@ document.addEventListener('click', event => {
 });
 
 
-// --------------------------------------------------
+
 // ДАТА
-// --------------------------------------------------
+
 
 function getTodayDate() {
   const today = new Date();
@@ -559,9 +557,9 @@ function getTodayDate() {
 document.querySelector('#track-date').value = getTodayDate();
 
 
-// --------------------------------------------------
+
 // ПЕРВЫЙ ЗАПУСК
-// --------------------------------------------------
+
 
 async function initializeApp() {
   try {
