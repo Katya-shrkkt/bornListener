@@ -1,0 +1,219 @@
+
+[
+  {
+    "id": 1,
+    "title": "Dynamite",
+    "artist": "BTS",
+    "genre": "Pop",
+    "duration": 3,
+    "date": "2026-12-01",
+    "cover": "https://picsum.photos/seed/bts1/300/300"
+  },
+  {
+    "id": 2,
+    "title": "Butter",
+    "artist": "BTS",
+    "genre": "Pop",
+    "duration": 3,
+    "date": "2026-12-02",
+    "cover": "https://picsum.photos/seed/bts2/300/300"
+  },
+  {
+    "id": 3,
+    "title": "Black Swan",
+    "artist": "BTS",
+    "genre": "K-pop",
+    "duration": 3,
+    "date": "2026-12-03",
+    "cover": "https://picsum.photos/seed/bts3/300/300"
+  },
+  {
+    "id": 4,
+    "title": "Spring Day",
+    "artist": "BTS",
+    "genre": "K-pop",
+    "duration": 4,
+    "date": "2026-12-05",
+    "cover": "https://picsum.photos/seed/bts4/300/300"
+  },
+  {
+    "id": 5,
+    "title": "Fake Love",
+    "artist": "BTS",
+    "genre": "K-pop",
+    "duration": 4,
+    "date": "2026-12-08",
+    "cover": "https://picsum.photos/seed/bts5/300/300"
+  },
+  {
+    "id": 6,
+    "title": "Sweater Weather",
+    "artist": "The Neighbourhood",
+    "genre": "Indie",
+    "duration": 4,
+    "date": "2026-12-01",
+    "cover": "https://picsum.photos/seed/nbhd1/300/300"
+  },
+  {
+    "id": 7,
+    "title": "Daddy Issues",
+    "artist": "The Neighbourhood",
+    "genre": "Indie",
+    "duration": 4,
+    "date": "2026-12-04",
+    "cover": "https://picsum.photos/seed/nbhd2/300/300"
+  },
+  {
+    "id": 8,
+    "title": "Softcore",
+    "artist": "The Neighbourhood",
+    "genre": "Indie",
+    "duration": 4,
+    "date": "2026-12-06",
+    "cover": "https://picsum.photos/seed/nbhd3/300/300"
+  },
+  {
+    "id": 9,
+    "title": "Afraid",
+    "artist": "The Neighbourhood",
+    "genre": "Alternative",
+    "duration": 4,
+    "date": "2026-12-09",
+    "cover": "https://picsum.photos/seed/nbhd4/300/300"
+  },
+  {
+    "id": 10,
+    "title": "Blinding Lights",
+    "artist": "The Weeknd",
+    "genre": "Pop",
+    "duration": 3,
+    "date": "2026-12-02",
+    "cover": "https://picsum.photos/seed/weeknd1/300/300"
+  },
+  {
+    "id": 11,
+    "title": "Starboy",
+    "artist": "The Weeknd",
+    "genre": "R&B",
+    "duration": 3,
+    "date": "2026-12-03",
+    "cover": "https://picsum.photos/seed/weeknd2/300/300"
+  },
+  {
+    "id": 12,
+    "title": "The Hills",
+    "artist": "The Weeknd",
+    "genre": "R&B",
+    "duration": 4,
+    "date": "2026-12-05",
+    "cover": "https://picsum.photos/seed/weeknd3/300/300"
+  },
+  {
+    "id": 13,
+    "title": "Save Your Tears",
+    "artist": "The Weeknd",
+    "genre": "Pop",
+    "duration": 3,
+    "date": "2026-12-07",
+    "cover": "https://picsum.photos/seed/weeknd4/300/300"
+  },
+  {
+    "id": 14,
+    "title": "After Hours",
+    "artist": "The Weeknd",
+    "genre": "R&B",
+    "duration": 6,
+    "date": "2026-12-10",
+    "cover": "https://picsum.photos/seed/weeknd5/300/300"
+  },
+  {
+    "id": 15,
+    "title": "Lose Yourself",
+    "artist": "Eminem",
+    "genre": "Hip-Hop",
+    "duration": 5,
+    "date": "2026-12-01",
+    "cover": "https://picsum.photos/seed/eminem1/300/300"
+  },
+  {
+    "id": 16,
+    "title": "Mockingbird",
+    "artist": "Eminem",
+    "genre": "Hip-Hop",
+    "duration": 4,
+    "date": "2026-12-04",
+    "cover": "https://picsum.photos/seed/eminem2/300/300"
+  },
+  {
+    "id": 17,
+    "title": "Without Me",
+    "artist": "Eminem",
+    "genre": "Hip-Hop",
+    "duration": 4,
+    "date": "2026-12-06",
+    "cover": "https://picsum.photos/seed/eminem3/300/300"
+  },
+  {
+    "id": 18,
+    "title": "The Real Slim Shady",
+    "artist": "Eminem",
+    "genre": "Hip-Hop",
+    "duration": 5,
+    "date": "2026-12-08",
+    "cover": "https://picsum.photos/seed/eminem4/300/300"
+  },
+  {
+    "id": 19,
+    "title": "Stan",
+    "artist": "Eminem",
+    "genre": "Hip-Hop",
+    "duration": 6,
+    "date": "2026-12-11",
+    "cover": "https://picsum.photos/seed/eminem5/300/300"
+  },
+  {
+    "id": 20,
+    "title": "Sweater Weather",
+    "artist": "The Neighbourhood",
+    "genre": "Indie",
+    "duration": 4,
+    "date": "2026-12-12",
+    "cover": "https://picsum.photos/seed/nbhd1/300/300"
+  },
+  {
+    "id": 21,
+    "title": "Dynamite",
+    "artist": "BTS",
+    "genre": "Pop",
+    "duration": 3,
+    "date": "2026-12-12",
+    "cover": "https://picsum.photos/seed/bts1/300/300"
+  },
+  {
+    "id": 22,
+    "title": "Blinding Lights",
+    "artist": "The Weeknd",
+    "genre": "Pop",
+    "duration": 3,
+    "date": "2026-12-13",
+    "cover": "https://picsum.photos/seed/weeknd1/300/300"
+  },
+  {
+    "id": 23,
+    "title": "Mockingbird",
+    "artist": "Eminem",
+    "genre": "Hip-Hop",
+    "duration": 4,
+    "date": "2026-12-13",
+    "cover": "https://picsum.photos/seed/eminem2/300/300"
+  },
+  {
+    "id": 24,
+    "title": "Black Swan",
+    "artist": "BTS",
+    "genre": "K-pop",
+    "duration": 3,
+    "date": "2026-12-13",
+    "cover": "https://picsum.photos/seed/bts3/300/300"
+  }
+]
