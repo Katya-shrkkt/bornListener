@@ -1,0 +1,338 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SoundScope — персональная музыкальная аналитика">
+  <title>BORN LISTENER — Музыкальная аналитика</title>
+
+  <link rel="stylesheet" href="styles/style.css">
+  <link rel="stylesheet" href="styles/responsive.css">
+
+  <script type="module" src="scripts/main.js"></script>
+</head>
+<body>
+
+  <div class="app">
+
+    <!-- Боковое меню -->
+    <aside class="sidebar">
+      <div class="logo">
+        <span class="logo__icon">♫</span>
+        <span>BORN LISTENER</span>
+      </div>
+
+      <nav class="navigation">
+        <button class="navigation__item navigation__item--active"
+          data-page="dashboard">
+          <span>⌂</span> Главная
+        </button>
+
+        <button class="navigation__item" data-page="music">
+          <span>♫</span> Моя музыка
+        </button>
+
+        <button class="navigation__item" data-page="history">
+          <span>◷</span> История
+        </button>
+
+        <button class="navigation__item" data-page="analytics">
+          <span>▥</span> Аналитика
+        </button>
+      </nav>
+
+      <div class="sidebar__footer">
+        <p>Музыка - это твоя жизнь.</p>
+      </div>
+    </aside>
+
+
+    <!-- Основная часть -->
+    <main class="main">
+
+      <!-- Главная -->
+      <section class="page page--active" id="dashboard">
+
+        <header class="page-header">
+          <div>
+            <p class="page-header__subtitle">СТАТИСТИКА ПРОСЛУШИВАНИЯ</p>
+            <h1>Главная</h1>
+            <p>Посмотри, что происходит в твоём музыкальном мире.</p>
+          </div>
+        </header>
+
+        <div class="stats-grid">
+
+          <article class="stat-card">
+            <span class="stat-card__icon">♫</span>
+            <p>Прослушивания</p>
+            <h2 id="total-listens">0</h2>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-card__icon">◷</span>
+            <p>Время прослушивания</p>
+            <h2 id="total-time">0 мин</h2>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-card__icon">♙</span>
+            <p>Исполнители</p>
+            <h2 id="total-artists">0</h2>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-card__icon">✦</span>
+            <p>Любимый жанр</p>
+            <h2 id="favorite-genre">—</h2>
+          </article>
+
+        </div>
+
+        <section class="content-section">
+          <div class="section-header">
+            <h2>Последние прослушивания</h2>
+            <button class="text-button" data-go="history">
+              Вся история →
+            </button>
+          </div>
+
+          <div class="track-list" id="recent-tracks"></div>
+        </section>
+
+        <section class="content-section">
+          <div class="section-header">
+            <h2>Топ исполнителей</h2>
+          </div>
+
+          <div class="top-artists" id="top-artists"></div>
+        </section>
+
+      </section>
+
+
+      <!-- Моя музыка -->
+      <section class="page" id="music">
+
+        <header class="page-header">
+          <div>
+            <p class="page-header__subtitle">ТВОЯ КОЛЛЕКЦИЯ</p>
+            <h1>Моя музыка</h1>
+            <p>Все композиции, которые ты слушаешь.</p>
+          </div>
+
+          <button class="primary-button" id="add-track-button">
+            + Добавить вручную
+          </button>
+        </header>
+
+        <!-- Поиск музыки через Apple iTunes API -->
+        <section class="content-section music-search">
+
+          <div class="section-header">
+            <div>
+              <h2>Найти музыку</h2>
+              <p class="search-description">
+                Ищи любимые песни и добавляй их в свою коллекцию.
+              </p>
+            </div>
+            <span class="search-icon">⌕</span>
+          </div>
+
+          <form class="music-search__form" id="music-search-form">
+
+            <input
+              type="search"
+              id="music-search-input"
+              placeholder="Название песни или исполнитель..."
+              autocomplete="off"
+              required
+            >
+
+            <button type="submit" class="primary-button" id="music-search-button">
+              Найти
+            </button>
+
+          </form>
+
+          <p class="search-status" id="music-search-status" aria-live="polite"></p>
+
+          <!-- Здесь появятся результаты поиска -->
+          <div
+            class="music-search__results"
+            id="music-search-results"
+            aria-live="polite"
+          ></div>
+
+        </section>
+
+
+        <!-- Каталог пользователя -->
+        <section class="content-section">
+
+          <div class="section-header">
+            <h2>Моя коллекция</h2>
+          </div>
+
+          <div class="toolbar">
+
+            <input
+              type="search"
+              id="search-track"
+              placeholder="Поиск в моей коллекции..."
+            >
+
+            <select id="genre-filter">
+              <option value="all">Все жанры</option>
+            </select>
+
+          </div>
+
+          <div class="track-list" id="all-tracks"></div>
+
+        </section>
+
+      </section>
+
+
+      <!-- История -->
+      <section class="page" id="history">
+
+        <header class="page-header">
+          <div>
+            <p class="page-header__subtitle">ТВОЙ МУЗЫКАЛЬНЫЙ ПУТЬ</p>
+            <h1>История</h1>
+            <p>Все твои прослушивания в хронологическом порядке.</p>
+          </div>
+        </header>
+
+        <div class="track-list" id="history-list"></div>
+
+      </section>
+
+
+      <!-- Аналитика -->
+      <section class="page" id="analytics">
+
+        <header class="page-header">
+          <div>
+            <p class="page-header__subtitle">ИЗУЧАЙ СВОИ ПРИВЫЧКИ</p>
+            <h1>Аналитика</h1>
+            <p>Узнай больше о своих музыкальных предпочтениях.</p>
+          </div>
+        </header>
+
+        <div class="analytics-grid">
+
+          <article class="analytics-card">
+            <h2>Жанры</h2>
+            <div id="genre-chart"></div>
+          </article>
+
+          <article class="analytics-card">
+            <h2>Исполнители</h2>
+            <div id="artist-chart"></div>
+          </article>
+
+        </div>
+
+        <section class="content-section">
+          <div class="section-header">
+            <h2>Популярные композиции</h2>
+          </div>
+
+          <div id="popular-tracks"></div>
+        </section>
+
+      </section>
+
+    </main>
+  </div>
+
+
+  <!-- Форма добавления прослушивания вручную -->
+  <dialog class="track-dialog" id="track-dialog">
+
+    <form class="track-form" id="track-form">
+
+      <div class="dialog-header">
+        <div>
+          <p class="page-header__subtitle">НОВАЯ ЗАПИСЬ</p>
+          <h2>Добавить прослушивание</h2>
+        </div>
+
+        <button type="button" class="close-button" id="close-dialog">
+          ×
+        </button>
+      </div>
+
+      <label for="track-title">Название песни</label>
+      <input
+        type="text"
+        id="track-title"
+        name="title"
+        placeholder="Например, Dynamite"
+        required
+      >
+
+      <label for="track-artist">Исполнитель</label>
+      <input
+        type="text"
+        id="track-artist"
+        name="artist"
+        placeholder="Например, BTS"
+        required
+      >
+
+      <label for="track-genre">Жанр</label>
+      <select id="track-genre" name="genre" required>
+        <option value="Pop">Pop</option>
+        <option value="K-pop">K-pop</option>
+        <option value="Indie">Indie</option>
+        <option value="Alternative">Alternative</option>
+        <option value="Rock">Rock</option>
+        <option value="Hip-Hop">Hip-Hop</option>
+        <option value="Electronic">Electronic</option>
+        <option value="R&B">R&B</option>
+        <option value="Other">Other</option>
+      </select>
+
+      <label for="track-duration">Продолжительность (минуты)</label>
+      <input
+        type="number"
+        id="track-duration"
+        name="duration"
+        min="1"
+        max="60"
+        placeholder="4"
+        required
+      >
+
+      <label for="track-cover">Ссылка на обложку</label>
+      <input
+        type="url"
+        id="track-cover"
+        name="cover"
+        placeholder="https://example.com/album.jpg"
+      >
+      <small>Необязательное поле. Вставь прямую ссылку на изображение.</small>
+
+      <label for="track-date">Дата прослушивания</label>
+      <input
+        type="date"
+        id="track-date"
+        name="date"
+        required
+      >
+
+      <button type="submit" class="primary-button">
+        Добавить прослушивание
+      </button>
+
+    </form>
+
+  </dialog>
+
+</body>
+</html>
