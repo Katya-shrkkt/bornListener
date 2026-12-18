@@ -1,5 +1,5 @@
 
-const ITUNES_API = 'https://itunes.apple.com/search';
+const API_URL = 'http://localhost:3000/api';
 const ARTWORK_CACHE_KEY = 'soundscope-artwork-cache';
 
 // Нормализация текста для сравнения песен.
@@ -8,10 +8,15 @@ function normalizeText(value) {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
-    .replace(/[^a-z0-9]/g, '');
+    .replace(/[^\p{L}\p{N}]/gu, '');
 }
 
-// Получение кеша обложек.
+// Создание ключа для кэша.
+function getCacheKey(track) {
+  return `${normalizeText(track.artist)}::${normalizeText(track.title)}`;
+}
+
+// Получение кэша обложек.
 function getArtworkCache() {
   try {
     return JSON.parse(localStorage.getItem(ARTWORK_CACHE_KEY)) || {};
@@ -20,15 +25,15 @@ function getArtworkCache() {
   }
 }
 
-// Сохранение кеша.
+// Сохранение кэша.
 function saveArtworkCache(cache) {
   localStorage.setItem(ARTWORK_CACHE_KEY, JSON.stringify(cache));
 }
 
-// Преобразование результата Apple в формат SoundScope.
+// Преобразование результата Apple в формат Born Listener.
 function formatAppleTrack(item) {
   const artwork = item.artworkUrl100
-    ? item.artworkUrl100.replace('100x100bb', '600x600bb')
+    ? item.artworkUrl100.replace(/\d+x\d+bb/, '600x600bb')
     : '';
 
   return {
@@ -47,7 +52,76 @@ function formatAppleTrack(item) {
   };
 }
 
-// Поиск песен через Apple.
+// Запрос к собственному серверу.
+async function requestAppleSearch(query) {
+  const params = new URLSearchParams({
+    term: query
+  });
+
+  const response = await fetch(
+    `${API_URL}/search?${params.toString()}`
+  );
+
+  if (!response.ok) {
+    throw new Error(`Ошибка сервера: ${response.status}`);
+  }
+
+  return response.json();
+}
+
+// Сохранение обложки и альбома в SQLite.
+async function saveArtworkToDatabase(track) {
+  const response = await fetch(
+    `${API_URL}/tracks/${encodeURIComponent(track.id)}`,
+    {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        cover: track.cover,
+        album: track.album || ''
+      })
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(`Не удалось сохранить обложку: ${response.status}`);
+  }
+
+  return response.json();
+}
+
+// Поиск точного совпадения песни и исполнителя.
+function findExactMatch(results, track) {
+  return results.find(item => {
+    return (
+      normalizeText(item.trackName) === normalizeText(track.title) &&
+      normalizeText(item.artistName) === normalizeText(track.artist) &&
+      item.artworkUrl100
+    );
+  });
+}
+
+// Поиск обложек для одной песни.
+async function findArtwork(track) {
+  // Ищем одновременно по названию и исполнителю.
+  const query = `${track.title} ${track.artist}`;
+  const data = await requestAppleSearch(query);
+
+  const match = findExactMatch(data.results || [], track);
+
+  if (!match) {
+    return null;
+  }
+
+  return {
+    cover: match.artworkUrl100.replace(/\d+x\d+bb/, '600x600bb'),
+    album: match.collectionName || ''
+  };
+}
+
+// Поиск песен через собственный сервер Born Listener.
 export async function searchMusic(query) {
   const trimmedQuery = query.trim();
 
@@ -55,123 +129,82 @@ export async function searchMusic(query) {
     return [];
   }
 
-  const params = new URLSearchParams({
-    term: trimmedQuery,
-    entity: 'song',
-    limit: '20',
-    country: 'US'
-  });
-
-  const response = await fetch(
-    `${ITUNES_API}?${params.toString()}`
-  );
-
-  if (!response.ok) {
-    throw new Error(`Ошибка Apple API: ${response.status}`);
-  }
-
-  const data = await response.json();
+  const data = await requestAppleSearch(trimmedQuery);
 
   return (data.results || [])
     .filter(item => item.trackName && item.artistName)
     .map(formatAppleTrack);
 }
 
-// Поиск обложек для существующих записей.
+// Поиск и сохранение обложек для существующих записей.
 export async function addMissingArtwork(tracks) {
   const cache = getArtworkCache();
+
   const updatedTracks = tracks.map(track => ({ ...track }));
 
-  const tracksWithoutArtwork = updatedTracks.filter(track => {
-    return (
-      !track.cover ||
-      track.cover.includes('picsum.photos')
-    );
-  });
+  for (const track of updatedTracks) {
+    // Уже есть настоящая обложка — пропускаем.
+    if (
+      track.cover &&
+      !track.cover.includes('picsum.photos')
+    ) {
+      continue;
+    }
 
-  const artists = [...new Set(
-    tracksWithoutArtwork.map(track => track.artist)
-  )];
+    const key = getCacheKey(track);
 
-  for (const artist of artists) {
-    const artistTracks = tracksWithoutArtwork.filter(
-      track => track.artist === artist
-    );
+    // Используем только кэш с действительно найденной обложкой.
+    let artwork = cache[key]?.cover
+      ? cache[key]
+      : null;
 
-    const tracksToSearch = artistTracks.filter(track => {
-      const key = `${artist}::${track.title}`;
-
-      return !Object.prototype.hasOwnProperty.call(cache, key);
-    });
-
-    if (tracksToSearch.length > 0) {
+    // Если обложки нет в кэше, ищем её в Apple.
+    if (!artwork) {
       try {
-        const params = new URLSearchParams({
-          term: artist,
-          entity: 'song',
-          limit: '200',
-          country: 'US'
-        });
+        artwork = await findArtwork(track);
 
-        const response = await fetch(
-          `${ITUNES_API}?${params.toString()}`
-        );
-
-        if (!response.ok) {
-          throw new Error(`Ошибка Apple API: ${response.status}`);
+        // Не сохраняем null: при следующем запуске можно повторить поиск.
+        if (artwork?.cover) {
+          cache[key] = artwork;
+          saveArtworkCache(cache);
         }
-
-        const data = await response.json();
-
-        for (const track of tracksToSearch) {
-          const result = (data.results || []).find(item => {
-            return (
-              normalizeText(item.artistName) === normalizeText(artist) &&
-              normalizeText(item.trackName) === normalizeText(track.title)
-            );
-          });
-
-          const key = `${artist}::${track.title}`;
-
-          cache[key] = result
-            ? {
-                cover: result.artworkUrl100
-                  ? result.artworkUrl100.replace('100x100bb', '600x600bb')
-                  : '',
-                album: result.collectionName || ''
-              }
-            : null;
-        }
-
-        saveArtworkCache(cache);
       } catch (error) {
         console.warn(
-          `Не удалось получить обложки для ${artist}:`,
+          `Не удалось найти обложку для ${track.title}:`,
           error
         );
+
+        continue;
       }
+    }
+
+    if (!artwork?.cover) {
+      continue;
+    }
+
+    const updatedTrack = {
+      ...track,
+      cover: artwork.cover,
+      album: artwork.album || track.album || ''
+    };
+
+    // Сохраняем изменения в SQLite.
+    try {
+      await saveArtworkToDatabase(updatedTrack);
+
+      // Обновляем объект для отображения на странице.
+      Object.assign(track, updatedTrack);
+
+      console.log(
+        `Обложка сохранена: ${track.title} — ${track.artist}`
+      );
+    } catch (error) {
+      console.warn(
+        `Не удалось сохранить обложку ${track.title}:`,
+        error
+      );
     }
   }
 
-  return updatedTracks.map(track => {
-    const key = `${track.artist}::${track.title}`;
-    const artwork = cache[key];
-
-    if (artwork?.cover) {
-      return {
-        ...track,
-        cover: artwork.cover,
-        album: artwork.album
-      };
-    }
-
-    if (track.cover?.includes('picsum.photos')) {
-      return {
-        ...track,
-        cover: ''
-      };
-    }
-
-    return track;
-  });
+  return updatedTracks;
 }
