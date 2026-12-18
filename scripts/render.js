@@ -26,8 +26,13 @@ function formatDate(date) {
   return parsedDate.toLocaleDateString('ru-RU');
 }
 
-// Создание карточки прослушивания.
-function createTrackElement(track) {
+// Создание карточки песни или прослушивания.
+function createTrackElement(track, options = {}) {
+  const {
+    showListenButton = false,
+    showDeleteButton = true
+  } = options;
+
   const article = document.createElement('article');
   article.classList.add('track-item');
 
@@ -70,7 +75,7 @@ function createTrackElement(track) {
 
   info.append(title, artist);
 
-  // Продолжительность и дата.
+  // Продолжительность и дополнительная информация.
   const details = document.createElement('div');
   details.classList.add('track-item__details');
 
@@ -78,44 +83,67 @@ function createTrackElement(track) {
   duration.textContent = `${Number(track.duration) || 0} мин`;
 
   const date = document.createElement('p');
-  date.textContent = formatDate(track.date);
+
+  if (showListenButton) {
+    date.textContent = `Прослушиваний: ${track.listenCount || 0}`;
+  } else {
+    date.textContent = formatDate(track.date);
+  }
 
   details.append(duration, date);
 
-  // Удаление прослушивания.
-  const deleteButton = document.createElement('button');
+  article.append(coverContainer, info, details);
 
-  deleteButton.classList.add('delete-button');
-  deleteButton.dataset.deleteId = String(track.id);
-  deleteButton.setAttribute(
-    'aria-label',
-    `Удалить прослушивание: ${track.title}`
-  );
-  deleteButton.title = 'Удалить прослушивание';
-  deleteButton.textContent = '×';
+  // Кнопка добавления прослушивания.
+  if (showListenButton) {
+    const listenButton = document.createElement('button');
 
-  article.append(
-    coverContainer,
-    info,
-    details,
-    deleteButton
-  );
+    listenButton.classList.add('listen-button');
+    listenButton.dataset.listenTrackId = String(track.id);
+    listenButton.textContent = '+ Прослушано';
+
+    listenButton.setAttribute(
+      'aria-label',
+      `Добавить прослушивание: ${track.title}`
+    );
+
+    article.append(listenButton);
+  }
+
+  // Удаление записи истории.
+  if (showDeleteButton) {
+    const deleteButton = document.createElement('button');
+
+    deleteButton.classList.add('delete-button');
+    deleteButton.dataset.deleteId = String(track.id);
+    deleteButton.setAttribute(
+      'aria-label',
+      `Удалить прослушивание: ${track.title}`
+    );
+    deleteButton.title = 'Удалить прослушивание';
+    deleteButton.textContent = '×';
+
+    article.append(deleteButton);
+  }
 
   return article;
 }
 
-// Отображение списка прослушиваний.
-export function renderTracks(tracks, container) {
+// Отображение списка.
+export function renderTracks(tracks, container, options = {}) {
   container.innerHTML = '';
 
   if (tracks.length === 0) {
     container.innerHTML =
-      '<p class="empty-message">Здесь пока нет прослушиваний.</p>';
+      `<p class="empty-message">${escapeHTML(
+        options.emptyMessage || 'Здесь пока нет прослушиваний.'
+      )}</p>`;
+
     return;
   }
 
   tracks.forEach(track => {
-    container.append(createTrackElement(track));
+    container.append(createTrackElement(track, options));
   });
 }
 
@@ -132,3 +160,4 @@ export function renderRecentTracks(tracks, container) {
 
   renderTracks(recentTracks, container);
 }
+
