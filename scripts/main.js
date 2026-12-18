@@ -9,8 +9,7 @@ import {
   getCatalog,
   addCatalogTrack,
   addListening,
-  deleteTrack,
-  saveTracks
+  deleteTrack
 } from './storage.js';
 
 import {
@@ -29,8 +28,9 @@ import {
 } from './statistics.js';
 
 
-
+// --------------------------------------------------
 // ЭЛЕМЕНТЫ HTML
+// --------------------------------------------------
 
 const navigationItems = document.querySelectorAll(
   '.navigation__item[data-page]'
@@ -61,7 +61,6 @@ const addTrackButton = document.querySelector('#add-track-button');
 const closeDialogButton = document.querySelector('#close-dialog');
 const trackForm = document.querySelector('#track-form');
 
-// Поиск музыки через Apple.
 const musicSearchForm = document.querySelector('#music-search-form');
 const musicSearchInput = document.querySelector('#music-search-input');
 const musicSearchResults = document.querySelector('#music-search-results');
@@ -69,18 +68,18 @@ const musicSearchStatus = document.querySelector('#music-search-status');
 const musicSearchButton = document.querySelector('#music-search-button');
 
 
-
+// --------------------------------------------------
 // ДАННЫЕ
-
+// --------------------------------------------------
 
 let tracks = [];
 let catalog = [];
 let searchResults = [];
 
 
-
+// --------------------------------------------------
 // ЗАЩИТА ТЕКСТА
-
+// --------------------------------------------------
 
 function escapeHTML(value) {
   return String(value ?? '').replace(/[&<>"']/g, character => {
@@ -97,15 +96,51 @@ function escapeHTML(value) {
 }
 
 
+// --------------------------------------------------
+// ДАТА
+// --------------------------------------------------
 
+function getTodayDate() {
+  const today = new Date();
+
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, '0');
+  const day = String(today.getDate()).padStart(2, '0');
+
+  return `${year}-${month}-${day}`;
+}
+
+
+// --------------------------------------------------
+// ЗАГРУЗКА ДАННЫХ ИЗ SQLITE
+// --------------------------------------------------
+
+async function refreshData() {
+  const [catalogData, historyData] = await Promise.all([
+    getCatalog(),
+    getTracks()
+  ]);
+
+  catalog = catalogData;
+  tracks = historyData;
+}
+
+
+// --------------------------------------------------
 // ОБНОВЛЕНИЕ ГЛАВНОЙ СТРАНИЦЫ
-
+// --------------------------------------------------
 
 function updateDashboard() {
   totalListensElement.textContent = getTotalListens(tracks);
-  totalTimeElement.textContent = `${getTotalTime(tracks).toFixed(1)} мин`;
-  totalArtistsElement.textContent = getUniqueArtistsCount(tracks);
-  favoriteGenreElement.textContent = getFavoriteGenre(tracks);
+
+  totalTimeElement.textContent =
+    `${getTotalTime(tracks).toFixed(1)} мин`;
+
+  totalArtistsElement.textContent =
+    getUniqueArtistsCount(tracks);
+
+  favoriteGenreElement.textContent =
+    getFavoriteGenre(tracks);
 
   renderRecentTracks(tracks, recentTracksContainer);
 
@@ -114,12 +149,14 @@ function updateDashboard() {
   if (topArtists.length === 0) {
     topArtistsContainer.innerHTML =
       '<p class="empty-message">Пока нет данных.</p>';
+
     return;
   }
 
   topArtistsContainer.innerHTML = topArtists.map((item, index) => `
     <div class="artist-card">
       <span>${index + 1}</span>
+
       <div>
         <h3>${escapeHTML(item.artist)}</h3>
         <p>${item.count} прослушиваний</p>
@@ -129,9 +166,9 @@ function updateDashboard() {
 }
 
 
-
+// --------------------------------------------------
 // ФИЛЬТР ЖАНРОВ
-
+// --------------------------------------------------
 
 function updateGenreFilter() {
   const selectedGenre = genreFilter.value;
@@ -142,6 +179,7 @@ function updateGenreFilter() {
 
   genreFilter.innerHTML = `
     <option value="all">Все жанры</option>
+
     ${genres.map(genre => `
       <option value="${escapeHTML(genre)}">
         ${escapeHTML(genre)}
@@ -157,9 +195,9 @@ function updateGenreFilter() {
 }
 
 
-
+// --------------------------------------------------
 // МОЯ МУЗЫКА
-
+// --------------------------------------------------
 
 function updateMusicList() {
   const searchValue = searchInput.value.toLowerCase().trim();
@@ -177,8 +215,6 @@ function updateMusicList() {
     return matchesSearch && matchesGenre;
   });
 
-  // В каталоге отображаем сами песни.
-  // Дату берём из последнего прослушивания, если оно есть.
   const catalogWithDates = filteredTracks.map(track => {
     const listens = tracks
       .filter(item => String(item.trackId) === String(track.id))
@@ -190,25 +226,21 @@ function updateMusicList() {
     return {
       ...track,
       date: listens[0]?.date || '',
-      id: track.id,
       listenCount: listens.length
     };
   });
 
-  renderTracks(catalogWithDates, allTracksContainer);
-
-  // Скрываем кнопку удаления прослушивания в каталоге.
-  allTracksContainer
-    .querySelectorAll('[data-delete-id]')
-    .forEach(button => {
-      button.remove();
-    });
+  renderTracks(catalogWithDates, allTracksContainer, {
+    showListenButton: true,
+    showDeleteButton: false,
+    emptyMessage: 'В коллекции пока нет песен.'
+  });
 }
 
 
-
+// --------------------------------------------------
 // ИСТОРИЯ ПРОСЛУШИВАНИЙ
-
+// --------------------------------------------------
 
 function updateHistory() {
   const sortedTracks = [...tracks].sort((a, b) => {
@@ -220,14 +252,15 @@ function updateHistory() {
 }
 
 
-
+// --------------------------------------------------
 // ГРАФИКИ
-
+// --------------------------------------------------
 
 function createChartRows(items, nameKey, container) {
   if (items.length === 0) {
     container.innerHTML =
       '<p class="empty-message">Пока нет данных.</p>';
+
     return;
   }
 
@@ -257,9 +290,9 @@ function createChartRows(items, nameKey, container) {
 }
 
 
-
+// --------------------------------------------------
 // АНАЛИТИКА
-
+// --------------------------------------------------
 
 function updateAnalytics() {
   const genreStats = getGenreStats(tracks);
@@ -272,6 +305,7 @@ function updateAnalytics() {
   if (popularTracks.length === 0) {
     popularTracksContainer.innerHTML =
       '<p class="empty-message">Пока нет данных.</p>';
+
     return;
   }
 
@@ -281,6 +315,7 @@ function updateAnalytics() {
         <span>
           ${escapeHTML(track.title)} — ${escapeHTML(track.artist)}
         </span>
+
         <span>${track.count}</span>
       </div>
     </div>
@@ -288,29 +323,33 @@ function updateAnalytics() {
 }
 
 
-
+// --------------------------------------------------
 // ОБНОВЛЕНИЕ ПРИЛОЖЕНИЯ
+// --------------------------------------------------
 
+async function renderApp() {
+  try {
+    await refreshData();
 
-function refreshData() {
-  catalog = getCatalog();
-  tracks = getTracks();
+    updateDashboard();
+    updateGenreFilter();
+    updateMusicList();
+    updateHistory();
+    updateAnalytics();
+
+  } catch (error) {
+    console.error('Ошибка обновления приложения:', error);
+
+    alert(
+      'Не удалось загрузить данные. Проверь, запущен ли сервер.'
+    );
+  }
 }
 
-function renderApp() {
-  refreshData();
 
-  updateDashboard();
-  updateGenreFilter();
-  updateMusicList();
-  updateHistory();
-  updateAnalytics();
-}
-
-
-
+// --------------------------------------------------
 // ПЕРЕКЛЮЧЕНИЕ СТРАНИЦ
-
+// --------------------------------------------------
 
 function showPage(pageId) {
   pages.forEach(page => {
@@ -338,9 +377,9 @@ document.querySelectorAll('[data-go]').forEach(button => {
 });
 
 
-
+// --------------------------------------------------
 // РУЧНОЕ ДОБАВЛЕНИЕ ПЕСНИ
-
+// --------------------------------------------------
 
 addTrackButton.addEventListener('click', () => {
   dialog.showModal();
@@ -350,7 +389,7 @@ closeDialogButton.addEventListener('click', () => {
   dialog.close();
 });
 
-trackForm.addEventListener('submit', event => {
+trackForm.addEventListener('submit', async event => {
   event.preventDefault();
 
   const formData = new FormData(trackForm);
@@ -375,39 +414,62 @@ trackForm.addEventListener('submit', event => {
     return;
   }
 
-  const catalogTrack = addCatalogTrack(newTrack);
-  addListening(catalogTrack.id, newTrack.date);
+  const submitButton = trackForm.querySelector(
+    '[type="submit"]'
+  );
 
-  renderApp();
+  if (submitButton) submitButton.disabled = true;
 
-  trackForm.reset();
-  document.querySelector('#track-date').value = getTodayDate();
-  dialog.close();
+  try {
+    const catalogTrack = await addCatalogTrack(newTrack);
+
+    await addListening(catalogTrack.id, newTrack.date);
+
+    await renderApp();
+
+    trackForm.reset();
+
+    document.querySelector('#track-date').value = getTodayDate();
+
+    dialog.close();
+
+  } catch (error) {
+    console.error('Ошибка добавления песни:', error);
+
+    alert('Не удалось добавить песню. Попробуй ещё раз.');
+
+  } finally {
+    if (submitButton) submitButton.disabled = false;
+  }
 });
 
 
-
+// --------------------------------------------------
 // ПОИСК И ФИЛЬТРАЦИЯ СВОЕЙ КОЛЛЕКЦИИ
-
+// --------------------------------------------------
 
 searchInput.addEventListener('input', updateMusicList);
+
 genreFilter.addEventListener('change', updateMusicList);
 
 
+// --------------------------------------------------
 // ПОИСК МУЗЫКИ ЧЕРЕЗ APPLE
-
+// --------------------------------------------------
 
 function renderSearchResults(results) {
   if (results.length === 0) {
     musicSearchResults.innerHTML =
       '<p class="empty-message">Ничего не найдено. Попробуй другой запрос.</p>';
+
     return;
   }
 
   musicSearchResults.innerHTML = results.map((track, index) => {
     const alreadyAdded = catalog.some(item => {
       return (
-        item.appleId && String(item.appleId) === String(track.appleId)
+        item.appleId &&
+        String(item.appleId) === String(track.appleId)
       ) || (
         item.title.toLowerCase() === track.title.toLowerCase() &&
         item.artist.toLowerCase() === track.artist.toLowerCase()
@@ -416,6 +478,7 @@ function renderSearchResults(results) {
 
     return `
       <article class="search-track-card">
+
         <div class="search-track-card__cover">
           ${track.cover
             ? `<img src="${escapeHTML(track.cover)}" alt="Обложка ${escapeHTML(track.title)}">`
@@ -431,6 +494,7 @@ function renderSearchResults(results) {
         </div>
 
         <div class="search-track-card__actions">
+
           <button
             class="search-add-button"
             data-search-add="${index}"
@@ -445,11 +509,15 @@ function renderSearchResults(results) {
           >
             Слушала
           </button>
+
         </div>
       </article>
     `;
   }).join('');
 }
+
+
+// Поиск через Apple API.
 
 musicSearchForm.addEventListener('submit', async event => {
   event.preventDefault();
@@ -476,7 +544,8 @@ musicSearchForm.addEventListener('submit', async event => {
     console.error('Ошибка поиска музыки:', error);
 
     musicSearchStatus.textContent =
-      'Не удалось выполнить поиск. Проверь подключение к интернету и попробуй ещё раз.';
+      'Не удалось выполнить поиск. Попробуй ещё раз.';
+
   } finally {
     musicSearchButton.disabled = false;
     musicSearchButton.textContent = 'Найти';
@@ -484,130 +553,140 @@ musicSearchForm.addEventListener('submit', async event => {
 });
 
 
-// Добавление найденной песни в каталог.
-musicSearchResults.addEventListener('click', event => {
+// --------------------------------------------------
+// ДОБАВЛЕНИЕ ПЕСЕН ИЗ ПОИСКА APPLE
+// --------------------------------------------------
+
+musicSearchResults.addEventListener('click', async event => {
   const addButton = event.target.closest('[data-search-add]');
   const listenButton = event.target.closest('[data-search-listen]');
 
-  if (addButton) {
-    const index = Number(addButton.dataset.searchAdd);
-    const track = searchResults[index];
+  if (!addButton && !listenButton) return;
 
-    if (!track) return;
+  const button = addButton || listenButton;
 
-    addCatalogTrack(track);
+  const index = Number(
+    button.dataset.searchAdd ?? button.dataset.searchListen
+  );
 
-    renderApp();
+  const track = searchResults[index];
+
+  if (!track) return;
+
+  button.disabled = true;
+
+  try {
+    const catalogTrack = await addCatalogTrack(track);
+
+    if (listenButton) {
+      await addListening(catalogTrack.id);
+
+      musicSearchStatus.textContent =
+        `Прослушивание «${track.title}» записано в историю.`;
+
+    } else {
+      musicSearchStatus.textContent =
+        `«${track.title}» добавлена в твою коллекцию.`;
+    }
+
+    await renderApp();
+
     renderSearchResults(searchResults);
 
-    musicSearchStatus.textContent =
-      `«${track.title}» добавлена в твою коллекцию.`;
-  }
+  } catch (error) {
+    console.error('Ошибка добавления песни:', error);
 
-  if (listenButton) {
-    const index = Number(listenButton.dataset.searchListen);
-    const track = searchResults[index];
+    alert('Не удалось сохранить песню. Попробуй ещё раз.');
 
-    if (!track) return;
-
-    const catalogTrack = addCatalogTrack(track);
-
-    addListening(catalogTrack.id);
-
-    renderApp();
-    renderSearchResults(searchResults);
-
-    musicSearchStatus.textContent =
-      `Прослушивание «${track.title}» записано в историю.`;
+    button.disabled = false;
   }
 });
 
 
+// --------------------------------------------------
+// ДОБАВЛЕНИЕ ПРОСЛУШИВАНИЯ ИЗ МОЕЙ МУЗЫКИ
+// --------------------------------------------------
 
+allTracksContainer.addEventListener('click', async event => {
+  const listenButton = event.target.closest('[data-listen-track-id]');
+
+  if (!listenButton) return;
+
+  const trackId = listenButton.dataset.listenTrackId;
+
+  listenButton.disabled = true;
+  listenButton.textContent = 'Сохраняем...';
+
+  try {
+    await addListening(trackId, getTodayDate());
+
+    await renderApp();
+
+  } catch (error) {
+    console.error('Ошибка добавления прослушивания:', error);
+
+    alert('Не удалось добавить прослушивание.');
+
+    listenButton.disabled = false;
+    listenButton.textContent = '+ Прослушано';
+  }
+});
+
+
+// --------------------------------------------------
 // УДАЛЕНИЕ ПРОСЛУШИВАНИЙ
+// --------------------------------------------------
 
-
-document.addEventListener('click', event => {
+document.addEventListener('click', async event => {
   const deleteButton = event.target.closest('[data-delete-id]');
 
   if (!deleteButton) return;
 
-  const trackId = deleteButton.dataset.deleteId;
+  const listeningId = deleteButton.dataset.deleteId;
 
-  deleteTrack(trackId);
+  deleteButton.disabled = true;
 
-  renderApp();
+  try {
+    await deleteTrack(listeningId);
+
+    await renderApp();
+
+  } catch (error) {
+    console.error('Ошибка удаления прослушивания:', error);
+
+    alert('Не удалось удалить запись истории.');
+
+    deleteButton.disabled = false;
+  }
 });
 
 
-
-// ДАТА
-
-
-function getTodayDate() {
-  const today = new Date();
-
-  const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, '0');
-  const day = String(today.getDate()).padStart(2, '0');
-
-  return `${year}-${month}-${day}`;
-}
+// --------------------------------------------------
+// ПЕРВЫЙ ЗАПУСК
+// --------------------------------------------------
 
 document.querySelector('#track-date').value = getTodayDate();
 
-
-
-// ПЕРВЫЙ ЗАПУСК
-
-
 async function initializeApp() {
   try {
-    // Если новое хранилище пустое, загружаем демоданные.
-    catalog = getCatalog();
-    tracks = getTracks();
+    await refreshData();
 
-    if (catalog.length === 0 && tracks.length === 0) {
-      const response = await fetch('./data/tracks.json');
+    // Ищем отсутствующие обложки через Apple.
+    catalog = await addMissingArtwork(catalog);
 
-      if (!response.ok) {
-        throw new Error('Не удалось загрузить tracks.json');
-      }
+    updateDashboard();
+    updateGenreFilter();
+    updateMusicList();
+    updateHistory();
+    updateAnalytics();
 
-      const demoTracks = await response.json();
-
-      saveTracks(demoTracks);
-
-      catalog = getCatalog();
-      tracks = getTracks();
-    }
-
-    // Ищем обложки для записей истории.
-    const updatedTracks = await addMissingArtwork(tracks);
-
-    // Обновляем обложки в каталоге.
-    updatedTracks.forEach(updatedTrack => {
-      const catalogTrack = catalog.find(
-        item => String(item.id) === String(updatedTrack.trackId)
-      );
-
-      if (catalogTrack) {
-        catalogTrack.cover = updatedTrack.cover;
-        catalogTrack.album = updatedTrack.album;
-      }
-    });
-
-    // Сохраняем обновлённый каталог.
-    const { saveCatalog } = await import('./storage.js');
-    saveCatalog(catalog);
-
-    renderApp();
+    console.log('Born Listener успешно загружен из SQLite!');
 
   } catch (error) {
-    console.error('Ошибка запуска SoundScope:', error);
+    console.error('Ошибка запуска Born Listener:', error);
 
     alert(
-      'Не удалось загрузить музыкальные данные. Проверь JSON и подключение к интернету.'
+      'Не удалось загрузить данные. Проверь, запущен ли сервер.'
     );
   }
 }
