@@ -222,11 +222,15 @@ BornListener/
 │   └── statistics.js
 │
 ├── styles/
+│   ├── style.css
+│   └── responsive.css
+│
 ├── data/
 │   └── tracks.json
 │
 ├── index.html
-└── package.json
+├── package.json
+└── README.md
 ```
 
 ## 9. Запуск проекта
