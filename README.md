@@ -1,7 +1,15 @@
 # Born Listener
+
+**Главная страница**
 <img width="1816" height="885" alt="image" src="https://github.com/user-attachments/assets/6e9d827a-9558-4aba-8216-21ba336cda8a" />
+
+**Страница "Моя музыка" с поиском музыкальных дорожек**
 <img width="1836" height="885" alt="image" src="https://github.com/user-attachments/assets/3346e5e9-12b6-4d44-8d68-7076f61277c2" />
+
+**Страница истории прослушивания**
 <img width="1837" height="892" alt="image" src="https://github.com/user-attachments/assets/c6e364fc-4e35-4a5a-8401-c7ad6110e140" />
+
+**Страница Аналитики**
 <img width="1837" height="895" alt="image" src="https://github.com/user-attachments/assets/81dc2f1c-bfbd-4d36-ba84-041dd9b54e82" />
 
 
